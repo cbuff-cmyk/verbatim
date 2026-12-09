@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#141413" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Verbatim — FSRS Long-Form Memorization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141413;
+      --surface: #1e1d1b;
+      --surface-elevated: #282623;
+      --border: #33302c;
+      --text: #f3efe6;
+      --text-muted: #a39e93;
+      --accent: #d97757;
+      --accent-soft: rgba(217, 119, 87, 0.16);
+      --green: #68b07b;
+      --green-soft: rgba(104, 176, 123, 0.16);
+      --amber: #e2a03f;
+      --amber-soft: rgba(226, 160, 63, 0.16);
+      --red: #e06c65;
+      --red-soft: rgba(224, 108, 101, 0.16);
+      --blue: #6ba4d9;
+      --blue-soft: rgba(107, 164, 217, 0.16);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 20, 19, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(30, 29, 27, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 16px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    nav button.active {
+      color: var(--accent);
+    }
+
+    nav svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge.due {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(217, 119, 87, 0.35);
+    }
+
+    .badge.mastered {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(104, 176, 123, 0.35);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 6px;
+      background: var(--surface-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Study Canvas */
+    .stage-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .stage-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .stage-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .passage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.75;
+      color: var(--text);
+      min-height: 210px;
+      white-space: pre-wrap;
+      user-select: none;
+    }
+
+    .chain-context {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      border-left: 2px solid var(--accent);
+      padding-left: 12px;
+      margin-bottom: 16px;
+      opacity: 0.85;
+    }
+
+    .word-token {
+      display: inline;
+      border-radius: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .word-token.occluded {
+      cursor: pointer;
+      color: var(--accent);
+      background: rgba(217, 119, 87, 0.1);
+      padding: 0 2px;
+    }
+
+    .word-token.peeked {
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 0 2px;
+    }
+
+    .blind-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 170px;
+      gap: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+    }
+
+    .first-line-cue {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    /* Rating Buttons */
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .rate-btn {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      background: var(--surface);
+    }
+
+    .rate-btn strong { font-size: 0.88rem; }
+    .rate-btn span { font-size: 0.72rem; opacity: 0.85; }
+
+    .rate-again { border-color: rgba(224, 108, 101, 0.45); background: var(--red-soft); color: var(--red); }
+    .rate-hard  { border-color: rgba(226, 160, 63, 0.45); background: var(--amber-soft); color: var(--amber); }
+    .rate-good  { border-color: rgba(104, 176, 123, 0.45); background: var(--green-soft); color: var(--green); }
+    .rate-easy  { border-color: rgba(107, 164, 217, 0.45); background: var(--blue-soft); color: var(--blue); }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+
+    textarea {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .chunk-preview-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chunk-preview-item textarea {
+      min-height: 76px;
+      margin-bottom: 0;
+      border: none;
+      padding: 4px;
+      background: transparent;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    .muted { color: var(--text-muted); font-size: 0.85rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>Verbatim</span>
+  </div>
+  <span id="header-due-badge" class="badge due">0 due</span>
+</header>
+
+<main>
+  <!-- VIEW: LIBRARY / DASHBOARD -->
+  <section id="view-library">
+    <div class="card" style="background: linear-gradient(145deg, #23201d, #1a1917);">
+      <div class="row-between">
+        <div>
+          <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700;">Daily Queue</div>
+          <h2 id="queue-headline" style="margin: 4px 0 2px; font-size: 1.3rem;">Ready to review</h2>
+          <p id="queue-subtext" class="muted" style="margin: 0;">FSRS-scheduled chunks across your library</p>
+        </div>
+      </div>
+      <button id="btn-start-due" class="btn btn-primary btn-block" style="margin-top: 14px;">Start Due Session</button>
+    </div>
+
+    <div class="row-between" style="margin: 18px 2px 10px;">
+      <h3 style="margin: 0; font-size: 1rem;">Your Texts</h3>
+      <button class="btn btn-sm" onclick="switchView('import')">+ Import Text</button>
+    </div>
+
+    <div id="library-list"></div>
+  </section>
+
+  <!-- VIEW: STUDY SESSION -->
+  <section id="view-study" class="hidden">
+    <div class="row-between" style="margin-bottom: 12px;">
+      <button class="btn btn-sm" onclick="exitStudy()">← Library</button>
+      <div style="text-align: center;">
+        <div id="study-doc-title" style="font-weight: 600; font-size: 0.9rem;"></div>
+        <div id="study-chunk-meta" class="muted" style="font-size: 0.76rem;"></div>
+      </div>
+      <span id="study-fsrs-pill" class="badge">S: 1.0d</span>
+    </div>
+
+    <!-- 4 Occlusion Stages -->
+    <div class="stage-pills" id="stage-selector">
+      <button class="stage-pill" data-stage="1" onclick="setStage(1)">1. Read</button>
+      <button class="stage-pill" data-stage="2" onclick="setStage(2)">2. 1st Letter</button>
+      <button class="stage-pill" data-stage="3" onclick="setStage(3)">3. Cloze</button>
+      <button class="stage-pill" data-stage="4" onclick="setStage(4)">4. Blind</button>
+    </div>
+
+    <!-- Optional Chaining Context -->
+    <div id="chain-container" class="chain-context hidden"></div>
+
+    <!-- Main Text Card -->
+    <div class="passage-box" id="passage-display"></div>
+
+    <!-- Study Helpers -->
+    <div class="row-between" style="margin-top: 10px;">
+      <label style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer;">
+        <input type="checkbox" id="chk-chain" onchange="toggleChain()" />
+        <span>Chain previous stanza</span>
+      </label>
+      <div style="display: flex; gap: 8px;">
+        <button id="btn-first-line" class="btn btn-sm hidden" onclick="toggleFirstLineCue()">First Line Cue</button>
+        <button id="btn-reveal-all" class="btn btn-sm" onclick="revealAll()">Reveal Full Text</button>
+      </div>
+    </div>
+
+    <!-- FSRS Rating Controls -->
+    <div id="rating-panel" style="margin-top: 16px;">
+      <div class="muted" style="text-align: center; font-size: 0.78rem; margin-bottom: 6px;">Rate recall accuracy to schedule next review</div>
+      <div class="rating-grid">
+        <button class="rate-btn rate-again" onclick="rateChunk(1)">
+          <strong>Again</strong>
+          <span id="int-1">1m</span>
+        </button>
+        <button class="rate-btn rate-hard" onclick="rateChunk(2)">
+          <strong>Hard</strong>
+          <span id="int-2">12h</span>
+        </button>
+        <button class="rate-btn rate-good" onclick="rateChunk(3)">
+          <strong>Good</strong>
+          <span id="int-3">1d</span>
+        </button>
+        <button class="rate-btn rate-easy" onclick="rateChunk(4)">
+          <strong>Easy</strong>
+          <span id="int-4">4d</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: IMPORT TEXT -->
+  <section id="view-import" class="hidden">
+    <h2 style="margin-top: 0; font-size: 1.25rem;">Import Long-Form Text</h2>
+    <div class="card">
+      <label for="imp-title">Title</label>
+      <input type="text" id="imp-title" placeholder="e.g., Psalm 23, Stopping by Woods, Gettysburg Address" />
+
+      <label for="imp-author">Author / Reference (Optional)</label>
+      <input type="text" id="imp-author" placeholder="e.g., Robert Frost" />
+
+      <label for="imp-raw">Paste Full Text</label>
+      <textarea id="imp-raw" placeholder="Paste your poem, speech, or passage here..."></textarea>
+
+      <label for="imp-split-mode">Chunking Strategy (Cognitive Load Optimization)</label>
+      <select id="imp-split-mode" onchange="previewChunks()">
+        <option value="stanza">By Stanza / Paragraph (Blank lines)</option>
+        <option value="lines4">Every 4 Lines</option>
+        <option value="lines2">Every 2 Lines (Couplets)</option>
+        <option value="sentence">By Sentence</option>
+      </select>
+
+      <button class="btn btn-block" onclick="previewChunks()">Generate Chunks</button>
+    </div>
+
+    <div id="chunk-editor-section" class="hidden">
+      <div class="row-between" style="margin-bottom: 8px;">
+        <h3 style="margin: 0; font-size: 1rem;">Review & Edit Chunks (<span id="chunk-count">0</span>)</h3>
+      </div>
+      <div id="chunk-editor-list"></div>
+      <button class="btn btn-primary btn-block" onclick="saveImportedText()">Save to Library</button>
+    </div>
+  </section>
+
+  <!-- VIEW: SETTINGS & BACKUP -->
+  <section id="view-settings" class="hidden">
+    <h2 style="margin-top: 0; font-size: 1.25rem;">Data & Backup</h2>
+    <div class="card">
+      <p class="muted" style="margin-top: 0;">Your progress is saved locally on this device. Export a JSON backup regularly or to transfer between your ThinkPad and Pixel.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-primary btn-block" onclick="exportJSON()">Export Progress (.json)</button>
+        <label class="btn btn-block" style="margin: 0; cursor: pointer;">
+          Import Backup (.json)
+          <input type="file" accept=".json" style="display: none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0; font-size: 1rem;">How Verbatim Works</h3>
+      <ul class="muted" style="padding-left: 18px; margin-bottom: 0;">
+        <li><strong>Semantic Chunking:</strong> Splits long texts into 20–50 word units to prevent working-memory overload.</li>
+        <li><strong>4-Stage Progressive Occlusion:</strong> Advances automatically from full reading → first-letter cues → keyword cloze → blind recitation as stability grows.</li>
+        <li><strong>FSRS Scheduling:</strong> Models memory Stability (S) and Difficulty (D) to schedule reviews right before forgetting occurs.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-library" class="active" onclick="switchView('library')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>Library</span>
+  </button>
+  <button id="nav-import" onclick="switchView('import')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>Import</span>
+  </button>
+  <button id="nav-settings" onclick="switchView('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Backup</span>
+  </button>
+</nav>
+
+<script>
+  const STORAGE_KEY = 'verbatim_fsrs_v1';
+
+  const STOPWORDS = new Set([
+    'the','and','of','to','a','in','that','is','was','he','for','it','with','as','his','on','be',
+    'at','by','i','this','had','not','are','but','from','or','have','an','they','which','one',
+    'you','were','her','all','she','there','would','their','we','him','been','has','when','who',
+    'will','more','no','if','out','so','up','into','its','about','than','them','can','only','my',
+    'me','our','thy','thou','thee','ye','shall','unto','upon'
+  ]);
+
+  const SAMPLE_LIBRARY = [
+    {
+      id: 'sample-frost',
+      title: 'Stopping by Woods on a Snowy Evening',
+      author: 'Robert Frost',
+      createdAt: Date.now(),
+      chunks: [
+        "Whose woods these are I think I know.\nHis house is in the village though;\nHe will not see me stopping here\nTo watch his woods fill up with snow.",
+        "My little horse must think it queer\nTo stop without a farmhouse near\nBetween the woods and frozen lake\nThe darkest evening of the year.",
+        "He gives his harness bells a shake\nTo ask if there is some mistake.\nThe only other sound’s the sweep\nOf easy wind and downy flake.",
+        "The woods are lovely, dark and deep,\nBut I have promises to keep,\nAnd miles to go before I sleep,\nAnd miles to go before I sleep."
+      ].map((text, idx) => ({
+        id: `sample-frost-${idx}`,
+        index: idx,
+        text,
+        stability: 0.4,
+        difficulty: 5.0,
+        reps: 0,
+        lapses: 0,
+        stage: 1,
+        due: Date.now()
+      }))
+    }
+  ];
+
+  let state = loadState();
+  let sessionQueue = [];
+  let currentCard = null;
+  let activeStage = 1;
+  let isRevealed = false;
+  let showChain = false;
+  let showFirstLine = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { console.error(e); }
+    return { docs: SAMPLE_LIBRARY };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY,
