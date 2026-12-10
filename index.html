@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#141413" />
+  <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Verbatim — FSRS Long-Form Memorization</title>
@@ -85,7 +86,6 @@
       padding: 18px 16px 96px;
     }
 
-    /* Navigation Bar */
     nav {
       position: fixed;
       bottom: 0;
@@ -113,19 +113,11 @@
       gap: 4px;
       padding: 6px 16px;
       cursor: pointer;
-      transition: color 0.15s ease;
     }
 
-    nav button.active {
-      color: var(--accent);
-    }
+    nav button.active { color: var(--accent); }
+    nav svg { width: 22px; height: 22px; }
 
-    nav svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    /* Cards & Controls */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -180,26 +172,14 @@
       padding: 11px 16px;
       border-radius: 10px;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
     }
 
     .btn:active { transform: scale(0.98); }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-    }
-
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(226, 160, 63, 0.5); color: var(--amber); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* Progress Bar */
     .progress-track {
       height: 6px;
       background: var(--surface-elevated);
@@ -215,7 +195,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Study Canvas */
     .stage-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -269,20 +248,70 @@
     .word-token {
       display: inline;
       border-radius: 4px;
-      transition: background 0.15s ease, color 0.15s ease;
+      padding: 0 2px;
+      cursor: pointer;
     }
 
     .word-token.occluded {
-      cursor: pointer;
       color: var(--accent);
       background: rgba(217, 119, 87, 0.1);
-      padding: 0 2px;
     }
 
-    .word-token.peeked {
+    .word-token.peeked,
+    .word-token.stumbled {
+      color: var(--red);
+      background: var(--red-soft);
+      border-bottom: 2px solid var(--red);
+    }
+
+    .word-token.leech-mark {
+      border-bottom: 2px dotted var(--amber);
+    }
+
+    .audit-banner {
+      background: var(--amber-soft);
+      border: 1px solid rgba(226, 160, 63, 0.35);
+      color: var(--amber);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Micro-Cloze Drill Card */
+    .drill-card {
+      background: #211e1b;
+      border: 1px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 14px;
+    }
+
+    .drill-context {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.65;
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .drill-blank {
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .drill-revealed {
       color: var(--green);
       background: var(--green-soft);
-      padding: 0 2px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
     }
 
     .blind-box {
@@ -305,7 +334,6 @@
       color: var(--text);
     }
 
-    /* Rating Buttons */
     .rating-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -334,7 +362,6 @@
     .rate-good  { border-color: rgba(104, 176, 123, 0.45); background: var(--green-soft); color: var(--green); }
     .rate-easy  { border-color: rgba(107, 164, 217, 0.45); background: var(--blue-soft); color: var(--blue); }
 
-    /* Forms */
     label {
       display: block;
       font-size: 0.82rem;
@@ -378,15 +405,6 @@
       background: transparent;
     }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      padding: 8px 0;
-    }
-
     .muted { color: var(--text-muted); font-size: 0.85rem; }
     .hidden { display: none !important; }
   </style>
@@ -402,16 +420,12 @@
 </header>
 
 <main>
-  <!-- VIEW: LIBRARY / DASHBOARD -->
+  <!-- VIEW: LIBRARY -->
   <section id="view-library">
     <div class="card" style="background: linear-gradient(145deg, #23201d, #1a1917);">
-      <div class="row-between">
-        <div>
-          <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700;">Daily Queue</div>
-          <h2 id="queue-headline" style="margin: 4px 0 2px; font-size: 1.3rem;">Ready to review</h2>
-          <p id="queue-subtext" class="muted" style="margin: 0;">FSRS-scheduled chunks across your library</p>
-        </div>
-      </div>
+      <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700;">Daily Queue</div>
+      <h2 id="queue-headline" style="margin: 4px 0 2px; font-size: 1.3rem;">Ready to review</h2>
+      <p class="muted" style="margin: 0;">FSRS-scheduled chunks across your library</p>
       <button id="btn-start-due" class="btn btn-primary btn-block" style="margin-top: 14px;">Start Due Session</button>
     </div>
 
@@ -434,7 +448,6 @@
       <span id="study-fsrs-pill" class="badge">S: 1.0d</span>
     </div>
 
-    <!-- 4 Occlusion Stages -->
     <div class="stage-pills" id="stage-selector">
       <button class="stage-pill" data-stage="1" onclick="setStage(1)">1. Read</button>
       <button class="stage-pill" data-stage="2" onclick="setStage(2)">2. 1st Letter</button>
@@ -442,44 +455,52 @@
       <button class="stage-pill" data-stage="4" onclick="setStage(4)">4. Blind</button>
     </div>
 
-    <!-- Optional Chaining Context -->
-    <div id="chain-container" class="chain-context hidden"></div>
+    <!-- Tap-to-Audit Banner (appears when revealed) -->
+    <div id="audit-banner" class="audit-banner hidden">
+      <span>Tap any word you stumbled on to flag it</span>
+      <strong id="flagged-count-label">0 flagged</strong>
+    </div>
 
-    <!-- Main Text Card -->
-    <div class="passage-box" id="passage-display"></div>
-
-    <!-- Study Helpers -->
-    <div class="row-between" style="margin-top: 10px;">
-      <label style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer;">
-        <input type="checkbox" id="chk-chain" onchange="toggleChain()" />
-        <span>Chain previous stanza</span>
-      </label>
-      <div style="display: flex; gap: 8px;">
-        <button id="btn-first-line" class="btn btn-sm hidden" onclick="toggleFirstLineCue()">First Line Cue</button>
-        <button id="btn-reveal-all" class="btn btn-sm" onclick="revealAll()">Reveal Full Text</button>
+    <!-- Micro-Cloze Drill Overlay -->
+    <div id="micro-drill-box" class="drill-card hidden">
+      <div class="row-between">
+        <span class="badge due" id="drill-progress-badge">10s Word Drill</span>
+        <button class="btn btn-sm" onclick="closeMicroDrill()">Done</button>
+      </div>
+      <div class="drill-context" id="drill-context-text"></div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button id="btn-drill-hint" class="btn btn-sm" onclick="toggleDrillHint()">1st Letter Hint</button>
+        <button id="btn-drill-reveal" class="btn btn-sm" onclick="revealDrillWord()">Show Word</button>
+        <button id="btn-drill-gotit" class="btn btn-sm btn-primary" onclick="advanceMicroDrill()">Got It ✓</button>
       </div>
     </div>
 
-    <!-- FSRS Rating Controls -->
+    <div id="chain-container" class="chain-context hidden"></div>
+    <div class="passage-box" id="passage-display"></div>
+
+    <div class="row-between" style="margin-top: 10px;">
+      <label style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer;">
+        <input type="checkbox" id="chk-chain" onchange="toggleChain()" />
+        <span>Chain previous</span>
+      </label>
+      <div style="display: flex; gap: 8px;">
+        <button id="btn-first-line" class="btn btn-sm hidden" onclick="toggleFirstLineCue()">1st Line Cue</button>
+        <button id="btn-reveal-all" class="btn btn-sm" onclick="revealAll()">Reveal Text</button>
+      </div>
+    </div>
+
+    <!-- Targeted Drill Trigger -->
+    <button id="btn-start-drill" class="btn btn-amber btn-block hidden" style="margin-top: 12px;" onclick="startMicroDrill()">
+      Drill Flagged Words (10s Micro-Cloze)
+    </button>
+
     <div id="rating-panel" style="margin-top: 16px;">
       <div class="muted" style="text-align: center; font-size: 0.78rem; margin-bottom: 6px;">Rate recall accuracy to schedule next review</div>
       <div class="rating-grid">
-        <button class="rate-btn rate-again" onclick="rateChunk(1)">
-          <strong>Again</strong>
-          <span id="int-1">1m</span>
-        </button>
-        <button class="rate-btn rate-hard" onclick="rateChunk(2)">
-          <strong>Hard</strong>
-          <span id="int-2">12h</span>
-        </button>
-        <button class="rate-btn rate-good" onclick="rateChunk(3)">
-          <strong>Good</strong>
-          <span id="int-3">1d</span>
-        </button>
-        <button class="rate-btn rate-easy" onclick="rateChunk(4)">
-          <strong>Easy</strong>
-          <span id="int-4">4d</span>
-        </button>
+        <button class="rate-btn rate-again" onclick="rateChunk(1)"><strong>Again</strong><span id="int-1">1m</span></button>
+        <button class="rate-btn rate-hard" onclick="rateChunk(2)"><strong>Hard</strong><span id="int-2">12h</span></button>
+        <button class="rate-btn rate-good" onclick="rateChunk(3)"><strong>Good</strong><span id="int-3">1d</span></button>
+        <button class="rate-btn rate-easy" onclick="rateChunk(4)"><strong>Easy</strong><span id="int-4">4d</span></button>
       </div>
     </div>
   </section>
@@ -489,29 +510,23 @@
     <h2 style="margin-top: 0; font-size: 1.25rem;">Import Long-Form Text</h2>
     <div class="card">
       <label for="imp-title">Title</label>
-      <input type="text" id="imp-title" placeholder="e.g., Psalm 23, Stopping by Woods, Gettysburg Address" />
-
+      <input type="text" id="imp-title" placeholder="e.g., Stopping by Woods, Gettysburg Address" />
       <label for="imp-author">Author / Reference (Optional)</label>
       <input type="text" id="imp-author" placeholder="e.g., Robert Frost" />
-
       <label for="imp-raw">Paste Full Text</label>
       <textarea id="imp-raw" placeholder="Paste your poem, speech, or passage here..."></textarea>
-
-      <label for="imp-split-mode">Chunking Strategy (Cognitive Load Optimization)</label>
+      <label for="imp-split-mode">Chunking Strategy</label>
       <select id="imp-split-mode" onchange="previewChunks()">
         <option value="stanza">By Stanza / Paragraph (Blank lines)</option>
         <option value="lines4">Every 4 Lines</option>
         <option value="lines2">Every 2 Lines (Couplets)</option>
         <option value="sentence">By Sentence</option>
       </select>
-
       <button class="btn btn-block" onclick="previewChunks()">Generate Chunks</button>
     </div>
 
     <div id="chunk-editor-section" class="hidden">
-      <div class="row-between" style="margin-bottom: 8px;">
-        <h3 style="margin: 0; font-size: 1rem;">Review & Edit Chunks (<span id="chunk-count">0</span>)</h3>
-      </div>
+      <h3 style="margin: 0 0 8px; font-size: 1rem;">Review & Edit Chunks (<span id="chunk-count">0</span>)</h3>
       <div id="chunk-editor-list"></div>
       <button class="btn btn-primary btn-block" onclick="saveImportedText()">Save to Library</button>
     </div>
@@ -521,7 +536,7 @@
   <section id="view-settings" class="hidden">
     <h2 style="margin-top: 0; font-size: 1.25rem;">Data & Backup</h2>
     <div class="card">
-      <p class="muted" style="margin-top: 0;">Your progress is saved locally on this device. Export a JSON backup regularly or to transfer between your ThinkPad and Pixel.</p>
+      <p class="muted" style="margin-top: 0;">Your progress and stubborn-word heatmap are saved locally on this device. Export a JSON backup anytime.</p>
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <button class="btn btn-primary btn-block" onclick="exportJSON()">Export Progress (.json)</button>
         <label class="btn btn-block" style="margin: 0; cursor: pointer;">
@@ -529,15 +544,6 @@
           <input type="file" accept=".json" style="display: none;" onchange="importJSON(event)" />
         </label>
       </div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top: 0; font-size: 1rem;">How Verbatim Works</h3>
-      <ul class="muted" style="padding-left: 18px; margin-bottom: 0;">
-        <li><strong>Semantic Chunking:</strong> Splits long texts into 20–50 word units to prevent working-memory overload.</li>
-        <li><strong>4-Stage Progressive Occlusion:</strong> Advances automatically from full reading → first-letter cues → keyword cloze → blind recitation as stability grows.</li>
-        <li><strong>FSRS Scheduling:</strong> Models memory Stability (S) and Difficulty (D) to schedule reviews right before forgetting occurs.</li>
-      </ul>
     </div>
   </section>
 </main>
@@ -556,10 +562,8 @@
     <span>Backup</span>
   </button>
 </nav>
-
 <script>
   const STORAGE_KEY = 'verbatim_fsrs_v1';
-
   const STOPWORDS = new Set([
     'the','and','of','to','a','in','that','is','was','he','for','it','with','as','his','on','be',
     'at','by','i','this','had','not','are','but','from','or','have','an','they','which','one',
@@ -588,7 +592,8 @@
         reps: 0,
         lapses: 0,
         stage: 1,
-        due: Date.now()
+        due: Date.now(),
+        wordLapses: {}
       }))
     }
   ];
@@ -600,6 +605,12 @@
   let isRevealed = false;
   let showChain = false;
   let showFirstLine = false;
+  let sessionFlaggedWords = new Set();
+
+  // Micro-drill state
+  let drillQueue = [];
+  let drillHintOn = false;
+  let drillWordShown = false;
 
   function loadState() {
     try {
@@ -613,7 +624,6 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  /* Navigation */
   function switchView(view) {
     ['library', 'study', 'import', 'settings'].forEach(v => {
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
@@ -625,7 +635,6 @@
     if (view === 'library') renderLibrary();
   }
 
-  /* FSRS-Inspired Scheduler */
   function computeNextFSRS(card, rating) {
     let { stability, difficulty, reps, lapses, stage } = card;
     const now = Date.now();
@@ -650,9 +659,7 @@
         stability = Math.min(365, stability * growth);
         intervalDays = stability;
       }
-      if (rating >= 3 && stage < 4) {
-        stage += 1;
-      }
+      if (rating >= 3 && stage < 4) stage += 1;
     }
 
     return {
@@ -676,7 +683,6 @@
     return `${(days / 30).toFixed(1)}mo`;
   }
 
-  /* Library Rendering */
   function renderLibrary() {
     const list = document.getElementById('library-list');
     list.innerHTML = '';
@@ -730,15 +736,12 @@
     renderLibrary();
   }
 
-  /* Study Session Logic */
   function startGlobalDueSession() {
     const now = Date.now();
     sessionQueue = [];
     state.docs.forEach(doc => {
       doc.chunks.forEach(chunk => {
-        if (chunk.due <= now) {
-          sessionQueue.push({ docId: doc.id, chunkId: chunk.id });
-        }
+        if (chunk.due <= now) sessionQueue.push({ docId: doc.id, chunkId: chunk.id });
       });
     });
     if (sessionQueue.length) loadNextCard();
@@ -759,14 +762,16 @@
       switchView('library');
       return;
     }
-
     const next = sessionQueue[0];
     const doc = state.docs.find(d => d.id === next.docId);
     const chunk = doc.chunks.find(c => c.id === next.chunkId);
+    if (!chunk.wordLapses) chunk.wordLapses = {};
     currentCard = { doc, chunk };
     activeStage = chunk.stage || 1;
     isRevealed = false;
     showFirstLine = false;
+    sessionFlaggedWords = new Set();
+    closeMicroDrill();
 
     switchView('study');
     renderStudyCard();
@@ -778,8 +783,48 @@
   function toggleFirstLineCue() { showFirstLine = !showFirstLine; renderStudyCard(); }
   function revealAll() { isRevealed = true; renderStudyCard(); }
 
+  function flagWord(wordIdx) {
+    const { chunk } = currentCard;
+    if (!chunk.wordLapses) chunk.wordLapses = {};
+    if (sessionFlaggedWords.has(wordIdx)) {
+      sessionFlaggedWords.delete(wordIdx);
+    } else {
+      sessionFlaggedWords.add(wordIdx);
+      chunk.wordLapses[wordIdx] = (chunk.wordLapses[wordIdx] || 0) + 1;
+      saveState();
+    }
+    updateFlagControls();
+  }
+
+  function updateFlagControls() {
+    const count = sessionFlaggedWords.size;
+    document.getElementById('flagged-count-label').textContent = `${count} flagged`;
+    const drillBtn = document.getElementById('btn-start-drill');
+    drillBtn.classList.toggle('hidden', count === 0);
+    if (count > 0) {
+      drillBtn.textContent = `Drill ${count} Flagged Word${count === 1 ? '' : 's'} (10s Micro-Cloze)`;
+    }
+  }
+
+  function getWordList(text) {
+    const tokens = text.split(/(\s+)/);
+    const words = [];
+    let wordIdx = 0;
+    tokens.forEach(tok => {
+      if (!/^\s+$/.test(tok)) {
+        const match = tok.match(/^([^\w’']*)([\w’']+)([^\w’']*)$/);
+        if (match) {
+          words.push({ wordIdx, lead: match[1], core: match[2], trail: match[3] });
+          wordIdx++;
+        }
+      }
+    });
+    return words;
+  }
+
   function renderStudyCard() {
     const { doc, chunk } = currentCard;
+    if (!chunk.wordLapses) chunk.wordLapses = {};
     document.getElementById('study-doc-title').textContent = doc.title;
     document.getElementById('study-chunk-meta').textContent = `Chunk ${chunk.index + 1} of ${doc.chunks.length} · ${sessionQueue.length} left`;
     document.getElementById('study-fsrs-pill').textContent = `S: ${chunk.stability}d`;
@@ -797,24 +842,25 @@
     }
 
     document.getElementById('btn-first-line').classList.toggle('hidden', activeStage !== 4 || isRevealed);
+    document.getElementById('audit-banner').classList.toggle('hidden', !isRevealed);
+    updateFlagControls();
 
     const display = document.getElementById('passage-display');
     display.innerHTML = '';
 
-    if (isRevealed || activeStage === 1) {
-      display.textContent = chunk.text;
-    } else if (activeStage === 4) {
+    if (activeStage === 4 && !isRevealed) {
       const box = document.createElement('div');
       box.className = 'blind-box';
       const firstLine = chunk.text.split('\n')[0];
       box.innerHTML = `
-        <div>Recite Chunk ${chunk.index + 1} aloud or in your head</div>
+        <div>Recite Chunk ${chunk.index + 1} aloud, then tap Reveal Text</div>
         ${showFirstLine ? `<div class="first-line-cue">“${escapeHtml(firstLine)}”</div>` : ''}
       `;
       display.appendChild(box);
     } else {
       const tokens = chunk.text.split(/(\s+)/);
       let wordIdx = 0;
+
       tokens.forEach(tok => {
         if (/^\s+$/.test(tok)) {
           display.appendChild(document.createTextNode(tok));
@@ -826,38 +872,50 @@
           return;
         }
         const [, lead, core, trail] = match;
+        const idx = wordIdx++;
         const lower = core.toLowerCase();
-        wordIdx++;
-
-        let masked = core;
-        let shouldMask = false;
-
-        if (activeStage === 2) {
-          shouldMask = core.length > 1;
-          masked = core[0] + '_'.repeat(core.length - 1);
-        } else if (activeStage === 3) {
-          const isContent = !STOPWORDS.has(lower) && core.length >= 3;
-          const hash = (chunk.index * 31 + wordIdx * 17) % 10;
-          shouldMask = isContent || hash < 3;
-          masked = '_'.repeat(Math.max(3, core.length));
-        }
+        const isLeech = (chunk.wordLapses[idx] || 0) >= 2;
 
         if (lead) display.appendChild(document.createTextNode(lead));
 
-        if (shouldMask) {
-          const span = document.createElement('span');
-          span.className = 'word-token occluded';
-          span.textContent = masked;
-          span.onclick = () => {
-            span.textContent = core;
-            span.classList.remove('occluded');
-            span.classList.add('peeked');
-          };
-          display.appendChild(span);
-        } else {
-          display.appendChild(document.createTextNode(core));
+        const span = document.createElement('span');
+        span.className = 'word-token';
+        if (isLeech) span.classList.add('leech-mark');
+
+        let shouldMask = false;
+        let masked = core;
+
+        if (!isRevealed) {
+          if (activeStage === 2) {
+            shouldMask = core.length > 1;
+            masked = core[0] + '_'.repeat(core.length - 1);
+          } else if (activeStage === 3) {
+            const isContent = !STOPWORDS.has(lower) && core.length >= 3;
+            const hash = (chunk.index * 31 + idx * 17) % 10;
+            shouldMask = isContent || hash < 3;
+            masked = '_'.repeat(Math.max(3, core.length));
+          }
         }
 
+        if (shouldMask && !sessionFlaggedWords.has(idx)) {
+          span.classList.add('occluded');
+          span.textContent = masked;
+          span.onclick = () => {
+            sessionFlaggedWords.add(idx);
+            chunk.wordLapses[idx] = (chunk.wordLapses[idx] || 0) + 1;
+            saveState();
+            renderStudyCard();
+          };
+        } else {
+          span.textContent = core;
+          if (sessionFlaggedWords.has(idx)) span.classList.add('stumbled');
+          span.onclick = () => {
+            flagWord(idx);
+            renderStudyCard();
+          };
+        }
+
+        display.appendChild(span);
         if (trail) display.appendChild(document.createTextNode(trail));
       });
     }
@@ -869,6 +927,76 @@
     });
   }
 
+  /* 10-Second Micro-Cloze Drill */
+  function startMicroDrill() {
+    const words = getWordList(currentCard.chunk.text);
+    const targets = Array.from(sessionFlaggedWords).sort((a, b) => a - b);
+    if (!targets.length) return;
+
+    // Build 2 passes per flagged word for rapid retrieval reinforcement
+    drillQueue = [];
+    for (let pass = 1; pass <= 2; pass++) {
+      targets.forEach(tIdx => {
+        const start = Math.max(0, tIdx - 3);
+        const end = Math.min(words.length - 1, tIdx + 3);
+        const snippet = words.slice(start, end + 1);
+        drillQueue.push({ targetIdx: tIdx, snippet, pass });
+      });
+    }
+
+    document.getElementById('passage-display').classList.add('hidden');
+    document.getElementById('micro-drill-box').classList.remove('hidden');
+    renderMicroDrill();
+  }
+
+  function renderMicroDrill() {
+    if (!drillQueue.length) {
+      closeMicroDrill();
+      return;
+    }
+    const item = drillQueue[0];
+    drillHintOn = false;
+    drillWordShown = false;
+    document.getElementById('drill-progress-badge').textContent = `Pass ${item.pass}/2 · ${drillQueue.length} left`;
+    updateDrillText(item);
+  }
+
+  function updateDrillText(item) {
+    const box = document.getElementById('drill-context-text');
+    box.innerHTML = item.snippet.map(w => {
+      const full = `${escapeHtml(w.lead)}${escapeHtml(w.core)}${escapeHtml(w.trail)}`;
+      if (w.wordIdx !== item.targetIdx) return full;
+      if (drillWordShown) {
+        return `${escapeHtml(w.lead)}<span class="drill-revealed">${escapeHtml(w.core)}</span>${escapeHtml(w.trail)}`;
+      }
+      const mask = drillHintOn ? w.core[0] + '_'.repeat(Math.max(2, w.core.length - 1)) : '_'.repeat(Math.max(4, w.core.length));
+      return `${escapeHtml(w.lead)}<span class="drill-blank">${mask}</span>${escapeHtml(w.trail)}`;
+    }).join(' ');
+  }
+
+  function toggleDrillHint() {
+    if (!drillQueue.length) return;
+    drillHintOn = !drillHintOn;
+    updateDrillText(drillQueue[0]);
+  }
+
+  function revealDrillWord() {
+    if (!drillQueue.length) return;
+    drillWordShown = true;
+    updateDrillText(drillQueue[0]);
+  }
+
+  function advanceMicroDrill() {
+    drillQueue.shift();
+    renderMicroDrill();
+  }
+
+  function closeMicroDrill() {
+    drillQueue = [];
+    document.getElementById('micro-drill-box').classList.add('hidden');
+    document.getElementById('passage-display').classList.remove('hidden');
+  }
+
   function rateChunk(rating) {
     const { doc, chunk } = currentCard;
     const updated = computeNextFSRS(chunk, rating);
@@ -877,13 +1005,10 @@
     saveState();
 
     sessionQueue.shift();
-    if (rating === 1) {
-      sessionQueue.push({ docId: doc.id, chunkId: chunk.id });
-    }
+    if (rating === 1) sessionQueue.push({ docId: doc.id, chunkId: chunk.id });
     loadNextCard();
   }
 
-  /* Importer & Chunker */
   function previewChunks() {
     const raw = document.getElementById('imp-raw').value.trim();
     if (!raw) return;
@@ -895,9 +1020,7 @@
     } else if (mode === 'lines4' || mode === 'lines2') {
       const step = mode === 'lines4' ? 4 : 2;
       const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-      for (let i = 0; i < lines.length; i += step) {
-        chunks.push(lines.slice(i, i + step).join('\n'));
-      }
+      for (let i = 0; i < lines.length; i += step) chunks.push(lines.slice(i, i + step).join('\n'));
     } else if (mode === 'sentence') {
       chunks = raw.match(/[^.!?]+[.!?]+(\s|$)/g)?.map(s => s.trim()) || [raw];
     }
@@ -923,12 +1046,11 @@
   function saveImportedText() {
     const title = document.getElementById('imp-title').value.trim() || 'Untitled Passage';
     const author = document.getElementById('imp-author').value.trim();
-    const boxes = Array.from(document.querySelectorAll('.chunk-edit-box'));
-    const texts = boxes.map(b => b.value.trim()).filter(Boolean);
+    const texts = Array.from(document.querySelectorAll('.chunk-edit-box')).map(b => b.value.trim()).filter(Boolean);
     if (!texts.length) return;
 
     const docId = `doc-${Date.now()}`;
-    const newDoc = {
+    state.docs.unshift({
       id: docId,
       title,
       author,
@@ -942,11 +1064,10 @@
         reps: 0,
         lapses: 0,
         stage: 1,
-        due: Date.now()
+        due: Date.now(),
+        wordLapses: {}
       }))
-    };
-
-    state.docs.unshift(newDoc);
+    });
     saveState();
 
     document.getElementById('imp-title').value = '';
@@ -956,7 +1077,6 @@
     switchView('library');
   }
 
-  /* JSON Export / Import */
   function exportJSON() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -980,21 +1100,20 @@
           alert('Backup restored!');
           switchView('library');
         }
-      } catch (err) {
-        alert('Invalid backup file.');
-      }
+      } catch (err) { alert('Invalid backup file.'); }
     };
     reader.readAsText(file);
   }
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
   renderLibrary();
 </script>
 </body>
 </html>
-
